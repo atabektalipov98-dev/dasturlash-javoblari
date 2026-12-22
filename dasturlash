@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python dasturlash asoslari — 150 ta yakuniy test (Bo‘limlar bilan)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 14px;
+      display: flex;
+      justify-content: center;
+    }
+    .app { width: 100%; max-width: 880px; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    h1 { font-size: 1.3rem; margin-bottom: 4px; }
+    .sub { color: var(--muted); font-size: 0.9rem; }
+    .stats { display: flex; gap: 10px; font-weight: 600; font-size: 0.9rem; flex-wrap: wrap; }
+    .pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 999px;
+    }
+    .sections-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .sections-title {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .sections-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sec-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .sec-btn:hover { border-color: var(--accent); }
+    .sec-btn.active {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+    .jump-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .jump-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    input[type="number"] {
+      width: 90px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    .progress-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #818cf8);
+      transition: width 0.25s ease;
+    }
+    .quiz-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+    }
+    .q-num { color: var(--accent); font-weight: 700; font-size: 0.9rem; margin-bottom: 8px; }
+    .q-text { font-size: 1.06rem; line-height: 1.5; margin-bottom: 12px; font-weight: 600; }
+    pre.code-block {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.93rem;
+      line-height: 1.45;
+      overflow-x: auto;
+      margin-bottom: 18px;
+      white-space: pre-wrap;
+    }
+    .options { display: grid; gap: 11px; }
+    .opt {
+      width: 100%;
+      text-align: left;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 0.98rem;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .opt:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+    .opt:disabled { cursor: default; }
+    .opt.correct { background: rgba(34, 197, 94, 0.16); border-color: var(--ok); color: #dcfce7; }
+    .opt.wrong { background: rgba(239, 68, 68, 0.16); border-color: var(--bad); color: #fee2e2; }
+    .explain {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 4px solid var(--accent);
+      color: #e2e8f0;
+      font-size: 0.94rem;
+      line-height: 1.5;
+      display: none;
+    }
+    .explain.show { display: block; }
+    .actions {
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      border-radius: 11px;
+      padding: 10px 18px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+    }
+    .btn.secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn:disabled { opacity: 0.5; cursor: default; }
+    .result-box { text-align: center; padding: 18px 0; display: none; }
+    .result-box.show { display: block; }
+    .score-big { font-size: 2.4rem; font-weight: 800; color: var(--accent); margin: 12px 0; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Python dasturlash asoslari — Yakuniy test</h1>
+        <div class="sub">Jami 150 ta masala • Run natijalari asosida test</div>
+      </div>
+      <div class="stats">
+        <div class="pill" id="sectionPill">1-bo‘lim (1–40)</div>
+        <div class="pill" id="scorePill">Ball: 0</div>
+        <div class="pill" id="countPill">Savol: 1 / 40</div>
+      </div>
+    </header>
+
+    <div class="sections-bar">
+      <div class="sections-title">Bo‘limni tanlang:</div>
+      <div class="sections-grid" id="sectionsGrid"></div>
+    </div>
+
+    <div class="jump-bar">
+      <div class="jump-group">
+        <label for="jumpInput" class="sub">Savol №:</label>
+        <input type="number" id="jumpInput" min="1" max="150" placeholder="1–150" />
+        <button class="btn secondary" id="jumpBtn" type="button">O‘tish</button>
+      </div>
+      <div class="jump-group">
+        <button class="btn secondary" id="prevBtn" type="button">← Oldingi</button>
+        <button class="btn secondary" id="shuffleBtn" type="button">Aralashtirish</button>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="quiz-card">
+      <div id="questionArea">
+        <div class="q-num" id="qNum">SAVOL №1</div>
+        <div class="q-text" id="qText"></div>
+        <pre class="code-block" id="codeBlock"></pre>
+        <div class="options" id="optionsBox"></div>
+        <div class="explain" id="explainBox"></div>
+        <div class="actions">
+          <span class="sub" id="origNumHint"></span>
+          <button class="btn" id="nextBtn" type="button">Keyingi savol →</button>
+        </div>
+      </div>
+
+      <div class="result-box" id="resultBox">
+        <h2 id="resultTitle">Bo‘lim yakunlandi!</h2>
+        <div class="score-big" id="finalScore"></div>
+        <p class="sub" id="finalMsg" style="margin-bottom: 20px;"></p>
+        <button class="btn" id="restartBtn" type="button">Shu bo‘limni qaytadan boshlash</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const rawItems = [
+      { n: 1, q: "Funksiya natijasini aniqlang.", code: "def tanla(sonlar):\n    natija = []\n    for x in sonlar:\n        if x % 3 == 0:\n            natija.append(x * 2)\n    return natija\nprint(tanla([2, 3, 6, 7, 9]))", ans: "[6, 12, 18]", wrong: ["[3, 6, 9]", "[6, 9, 18]", "[4, 12, 14]"] },
+      { n: 2, q: "Kod natijasini toping.", code: "def yangila(mahsulotlar, nom, narx):\n    mahsulotlar[nom] = narx\n    return len(mahsulotlar)\ndata = {\"olma\": 5000, \"anor\": 8000}\nprint(yangila(data, \"uzum\", 9000))\nprint(data[\"anor\"])", ans: "3\n8000", wrong: ["2\n8000", "3\n9000", "4\n5000"] },
+      { n: 3, q: "Funksiya qaysi ro'yxatni qaytaradi?", code: "def filtr(sonlar, chegara=5):\n    natija = []\n    for son in sonlar:\n        if son > chegara:\n            natija.append(son)\n    return natija\nprint(filtr([2, 5, 7, 9, 4, 8]))", ans: "[7, 9, 8]", wrong: ["[5, 7, 9, 8]", "[2, 4]", "[7, 9]"] },
+      { n: 4, q: "Natijani aniqlang.", code: "def hisobla(*qiymatlar):\n    jami = 0\n    for x in qiymatlar:\n        if x % 2 != 0:\n            jami += x\n    return jami\nprint(hisobla(2, 5, 7, 4, 3))", ans: "15", wrong: ["21", "12", "6"] },
+      { n: 5, q: "**kwargs orqali olingan qiymatlar yig'indisi nechaga teng?", code: "def natija(**ballar):\n    return sum(ballar.values())\nprint(natija(math=80, python=95, english=75))", ans: "250", wrong: ["175", "245", "260"] },
+      { n: 6, q: "lambda boʻyicha saralash natijasini toping.", code: "data = {\"Ali\": 72, \"Vali\": 91, \"Sami\": 65}\nnatija = sorted(data.items(), key=lambda item: item[1], reverse=True)\nprint(natija[1][0])", ans: "Ali", wrong: ["Vali", "Sami", "72"] },
+      { n: 7, q: "Funksiya chaqirilgach, ekranga nima chiqadi?", code: "def tahrir(royxat):\n    royxat[1] += 5\n    royxat.pop()\na = [10, 20, 30]\ntahrir(a)\nprint(a)", ans: "[10, 25]", wrong: ["[10, 20, 30]", "[15, 25]", "[10, 25, 30]"] },
+      { n: 8, q: "Default argument bilan hisoblash natijasi nima?", code: "def hisobla(a, b=4, c=2):\n    return a * b + c\nprint(hisobla(3) + hisobla(2, 5))", ans: "26", wrong: ["24", "28", "14"] },
+      { n: 9, q: "Dictionary ichidan mavjud kalit bo'yicha qiymat olinadi. Natija nima?", code: "def top(data, kalit):\n    return data.get(kalit, 0)\nd = {\"A\": 10, \"B\": 20}\nprint(top(d, \"B\") + top(d, \"C\"))", ans: "20", wrong: ["30", "10", "None"] },
+      { n: 10, q: "Ro'yxatdagi elementlar chastotasini hisoblovchi funksiya natijasini toping.", code: "def sanash(items):\n    d = {}\n    for x in items:\n        d[x] = d.get(x, 0) + 1\n    return d\nprint(sanash([\"a\", \"b\", \"a\", \"c\", \"b\", \"a\"])[\"a\"])", ans: "3", wrong: ["2", "1", "6"] },
+      { n: 11, q: "Sikl natijasini aniqlang.", code: "sonlar = [4, 7, 10, 13, 16]\njami = 0\nfor i in range(1, len(sonlar), 2):\n    jami += sonlar[i]\nprint(jami)", ans: "20", wrong: ["30", "50", "23"] },
+      { n: 12, q: "Dictionary bo'ylab sikl natijasini toping.", code: "narxlar = {\"non\": 4000, \"sut\": 9000, \"yog\": 15000}\njami = 0\nfor nom in narxlar:\n    if narxlar[nom] > 5000:\n        jami += narxlar[nom]\nprint(jami)", ans: "24000", wrong: ["28000", "15000", "9000"] },
+      { n: 13, q: "Tuple elementlari bilan sikl bajarilganda natija nima?", code: "sonlar = (2, 3, 4, 5, 6)\nnatija = 1\nfor x in sonlar:\n    if x % 2 == 0:\n        natija *= x\nprint(natija)", ans: "48", wrong: ["720", "12", "24"] },
+      { n: 14, q: "Set elementlari takrorlanmasligini hisobga olib, natijani toping.", code: "sonlar = {1, 2, 2, 3, 4, 4}\ns = 0\nfor x in sonlar:\n    if x > 2:\n        s += x\nprint(s)", ans: "7", wrong: ["11", "15", "4"] },
+      { n: 15, q: "Nested if natijasini aniqlang.", code: "ball = 78\ndavomat = 85\nif ball >= 70:\n    if davomat >= 80:\n        print(\"Yakuniy nazoratga ruxsat\")\n    else:\n        print(\"Davomat past\")\nelse:\n    print(\"Ball yetarli emas\")", ans: "Yakuniy nazoratga ruxsat", wrong: ["Davomat past", "Ball yetarli emas", "Xatolik"] },
+      { n: 16, q: "Shart operatorlari natijasini toping.", code: "son = 15\nif son % 2 == 0:\n    print(\"Juft\")\nelif son % 5 == 0:\n    print(\"Beshlikka karrali\")\nelse:\n    print(\"Boshqa\")", ans: "Beshlikka karrali", wrong: ["Juft", "Boshqa", "Juft\nBeshlikka karrali"] },
+      { n: 17, q: "match-case natijasini aniqlang.", code: "kod = \"B\"\nmatch kod:\n    case \"A\" | \"B\":\n        print(\"Ikkinchi guruh\")\n    case \"C\":\n        print(\"Uchinchi guruh\")\n    case _:\n        print(\"Noma'lum\")", ans: "Ikkinchi guruh", wrong: ["Uchinchi guruh", "Noma'lum", "Birinchi guruh"] },
+      { n: 18, q: "String metodlari natijasini toping.", code: "matn = \"  Python asoslari  \"\nprint(matn.strip().upper())", ans: "PYTHON ASOSLARI", wrong: ["python asoslari", "Python asoslari", "  PYTHON ASOSLARI  "] },
+      { n: 19, q: "Ifoda qiymatini aniqlang.", code: "a = 23\nb = 5\nprint(a // b, a % b)", ans: "4 3", wrong: ["4 4", "5 3", "3 4"] },
+      { n: 20, q: "List metodlari natijasini toping.", code: "a = [4, 1, 3]\na.append(2)\na.sort()\na.remove(3)\nprint(a)", ans: "[1, 2, 4]", wrong: ["[1, 2, 3, 4]", "[4, 2, 1]", "[1, 3, 4]"] },
+      { n: 21, q: "Funksiya natijasini aniqlang.", code: "def tanla(data):\n    natija = []\n    for ism, ball in data.items():\n        if ball >= 80:\n            natija.append(ism)\n    return natija\nprint(tanla({\"Aziz\": 80, \"Malika\": 76, \"Jasur\": 92}))", ans: "['Aziz', 'Jasur']", wrong: ["['Aziz', 'Malika', 'Jasur']", "['Jasur']", "['Malika']"] },
+      { n: 22, q: "Kod natijasini aniqlang.", code: "def yangila(royxat):\n    royxat.insert(1, 99)\n    return royxat.pop(2)\na = [10, 20, 30, 40]\nx = yangila(a)\nprint(x, a)", ans: "20 [10, 99, 30, 40]", wrong: ["30 [10, 99, 20, 40]", "20 [10, 20, 30, 40]", "99 [10, 30, 40]"] },
+      { n: 23, q: "Default parametr bilan funksiya natijasini toping.", code: "def chegirma(narx, foiz=10):\n    return narx - narx * foiz / 100\nprint(chegirma(200) + chegirma(100, 20))", ans: "260.0", wrong: ["300.0", "280.0", "240.0"] },
+      { n: 24, q: "*args yordamida hisoblangan natijani toping.", code: "def hisobla(*sonlar):\n    natija = 0\n    for x in sonlar:\n        if x > 5:\n            natija += x\n    return natija\nprint(hisobla(2, 6, 8, 5, 10))", ans: "24", wrong: ["31", "14", "29"] },
+      { n: 25, q: "**kwargs dictionary qiymatlari yig'indisini qaytaradi. Natija nima?", code: "def jami(**data):\n    return sum(data.values())\nprint(jami(a=12, b=18, c=20, d=10))", ans: "60", wrong: ["50", "40", "70"] },
+      { n: 26, q: "lambda ifodasi natijasini toping.", code: "sonlar = [3, 1, 4, 2]\nnatija = sorted(sonlar, key=lambda x: x % 2)\nprint(natija)", ans: "[4, 2, 3, 1]", wrong: ["[1, 2, 3, 4]", "[3, 1, 4, 2]", "[4, 3, 2, 1]"] },
+      { n: 27, q: "Funksiyadan keyin list qanday ko'rinishda bo'ladi?", code: "def amal(a):\n    a[0] = 50\n    a.append(70)\nsonlar = [10, 20, 30]\namal(sonlar)\nprint(sonlar)", ans: "[50, 20, 30, 70]", wrong: ["[10, 20, 30]", "[50, 20, 30]", "[10, 20, 30, 70]"] },
+      { n: 28, q: "Funksiyaning qaytargan qiymatini toping.", code: "def hisobla(a, b=3, c=4):\n    return a + b * c\nprint(hisobla(2, c=5))", ans: "17", wrong: ["14", "25", "20"] },
+      { n: 29, q: "Dictionary bilan qidiruv natijasi nima?", code: "def qidir(data, nom):\n    if nom in data:\n        return data[nom][\"narx\"]\n    return -1\nmahsulot = {\"kitob\": {\"narx\": 25000}, \"ruchka\": {\"narx\": 5000}}\nprint(qidir(mahsulot, \"kitob\") // 1000)", ans: "25", wrong: ["5", "-1", "25000"] },
+      { n: 30, q: "Funksiya ichida list va dictionary ishlatilgan. Natija nima?", code: "def guruhla(sonlar):\n    natija = {\"juft\": [], \"toq\": []}\n    for x in sonlar:\n        if x % 2 == 0:\n            natija[\"juft\"].append(x)\n        else:\n            natija[\"toq\"].append(x)\n    return len(natija[\"juft\"]), sum(natija[\"toq\"])\nprint(guruhla([1, 2, 3, 4, 6]))", ans: "(3, 4)", wrong: ["(2, 4)", "(3, 12)", "(2, 12)"] },
+      { n: 31, q: "Sikl natijasini aniqlang.", code: "sonlar = [5, 10, 15, 20, 25]\ns = 0\nfor x in sonlar:\n    if x == 20:\n        break\n    s += x\nprint(s)", ans: "30", wrong: ["50", "75", "15"] },
+      { n: 32, q: "While siklida nechta marta print bajariladi?", code: "son = 2\nsanoq = 0\nwhile son < 20:\n    son *= 2\n    if son == 8:\n        continue\n    sanoq += 1\nprint(sanoq)", ans: "3", wrong: ["4", "2", "5"] },
+      { n: 33, q: "Tuple bo'yicha sikl natijasini toping.", code: "baholar = (55, 70, 85, 60, 90)\ns = 0\nfor b in baholar:\n    if b >= 70:\n        s += 1\nprint(s)", ans: "3", wrong: ["2", "4", "5"] },
+      { n: 34, q: "Set bilan sikl natijasini aniqlang.", code: "harflar = {\"a\", \"b\", \"a\", \"c\", \"b\"}\nnatija = 0\nfor h in harflar:\n    natija += 1\nprint(natija)", ans: "3", wrong: ["5", "2", "4"] },
+      { n: 35, q: "Nested if natijasini toping.", code: "yosh = 19\nkurs = 2\nif yosh >= 18:\n    if kurs >= 3:\n        print(\"Yuqori kurs\")\n    else:\n        print(\"Quyi kurs\")\nelse:\n    print(\"Voyaga yetmagan\")", ans: "Quyi kurs", wrong: ["Yuqori kurs", "Voyaga yetmagan", "Xato"] },
+      { n: 36, q: "Shart operatori natijasini aniqlang.", code: "harorat = 0\nif harorat > 0:\n    print(\"Musbat\")\nelif harorat < 0:\n    print(\"Manfiy\")\nelse:\n    print(\"Nol\")", ans: "Nol", wrong: ["Musbat", "Manfiy", "Bo'sh"] },
+      { n: 37, q: "match-case natijasini aniqlang.", code: "amal = \"+\"\nmatch amal:\n    case \"+\" | \"-\":\n        print(\"Arifmetik amal\")\n    case \"*\" | \"/\":\n        print(\"Ko'paytirish yoki boʻlish\")\n    case _:\n        print(\"Noma'lum amal\")", ans: "Arifmetik amal", wrong: ["Ko'paytirish yoki boʻlish", "Noma'lum amal", "Xatolik"] },
+      { n: 38, q: "String metodlari natijasini aniqlang.", code: "matn = \"olma, anor, uzum\"\nmevalar = matn.split(\",\")\nprint(mevalar[1].upper())", ans: "ANOR", wrong: ["OLMA", "UZUM", "anor"] },
+      { n: 39, q: "Operatorlar natijasini toping.", code: "x = 5\ny = 2\nprint(x ** y + x // y)", ans: "27", wrong: ["25", "12", "29"] },
+      { n: 40, q: "List slicing natijasini aniqlang.", code: "sonlar = [2, 4, 6, 8, 10, 12]\nprint(sonlar[1:5:2])", ans: "[4, 8]", wrong: ["[4, 6, 8, 10]", "[2, 6, 10]", "[6, 10]"] },
+      { n: 41, q: "Funksiya natijasini toping.", code: "def hisobla(data):\n    jami = 0\n    for nom, qiymat in data.items():\n        if qiymat > 50:\n            jami += qiymat\n    return jami\nprint(hisobla({\"A\": 40, \"B\": 60, \"C\": 25, \"D\": 50}))", ans: "60", wrong: ["110", "175", "65"] },
+      { n: 42, q: "Kod bajarilgach list qanday bo'ladi?", code: "def amal(a):\n    a.remove(2)\n    a.extend([8, 9])\n    return a[1]\nsonlar = [1, 2, 3, 4]\nprint(amal(sonlar))\nprint(sonlar)", ans: "3\n[1, 3, 4, 8, 9]", wrong: ["2\n[1, 3, 4, 8, 9]", "3\n[1, 2, 3, 4]", "4\n[1, 3, 8, 9]"] },
+      { n: 43, q: "Default parametr va return natijasini aniqlang.", code: "def hisobla(son, qadam=3):\n    son += qadam\n    return son * 2\nprint(hisobla(4) - hisobla(4, 5))", ans: "-4", wrong: ["4", "0", "32"] },
+      { n: 44, q: "*args bilan ishlovchi funksiya natijasi nima?", code: "def tanla(*sonlar):\n    natija = []\n    for x in sonlar:\n        if x % 3 == 0:\n            natija.append(x)\n    return natija\nprint(tanla(3, 5, 6, 9, 10, 12))", ans: "[3, 6, 9, 12]", wrong: ["[6, 9, 12]", "[3, 9, 12]", "[5, 10]"] },
+      { n: 45, q: "**kwargs bilan hosil qilingan natijani toping.", code: "def malumot(**data):\n    return data.get(\"kurs\", 1) + data.get(\"yosh\", 0)\nprint(malumot(ism=\"Ali\", yosh=20))", ans: "21", wrong: ["20", "1", "22"] },
+      { n: 46, q: "lambda orqali saralash natijasini toping.", code: "sonlar = [12, 5, 8, 3]\nnatija = sorted(sonlar, key=lambda x: -x)\nprint(natija[0])", ans: "12", wrong: ["3", "8", "5"] },
+      { n: 47, q: "Funksiya listga qanday ta'sir qiladi?", code: "def ozgartir(a):\n    a = a + [40]\n    return a\nx = [10, 20, 30]\ny = ozgartir(x)\nprint(len(x), len(y))", ans: "3 4", wrong: ["4 4", "3 3", "4 3"] },
+      { n: 48, q: "Funksiya natijasini aniqlang.", code: "def narx(data, nom):\n    return data[nom][\"narx\"] * data[nom][\"soni\"]\nd = {\"daftar\": {\"narx\": 4000, \"soni\": 3}, \"ruchka\": {\"narx\": 2000, \"soni\": 5}}\nprint(narx(d, \"ruchka\"))", ans: "10000", wrong: ["12000", "22000", "7000"] },
+      { n: 49, q: "Funksiya dictionary qiymatlarini yangilaydi. Natija nima?", code: "def yangila(d):\n    for k in d:\n        d[k] += 5\n    return sum(d.values())\nballar = {\"Ali\": 70, \"Vali\": 80}\nprint(yangila(ballar), ballar[\"Ali\"])", ans: "160 75", wrong: ["150 70", "160 70", "155 75"] },
+      { n: 50, q: "Funksiya natijasini aniqlang.", code: "def tekshir(data):\n    natija = []\n    for ism, ball in data.items():\n        if ball >= 70:\n            natija.append(ism.upper())\n    return natija\nprint(tekshir({\"Ali\": 70, \"Vali\": 69, \"Sami\": 90}))", ans: "['ALI', 'SAMI']", wrong: ["['ALI', 'VALI', 'SAMI']", "['SAMI']", "['Ali', 'Sami']"] },
+      { n: 51, q: "Sikl natijasini toping.", code: "sonlar = [3, 6, 9, 12, 15]\njami = 0\nfor x in sonlar:\n    if x % 3 == 0:\n        jami += x\n    if jami > 15:\n        break\nprint(jami)", ans: "18", wrong: ["9", "45", "30"] },
+      { n: 52, q: "While sikli yakunida x qiymati nechaga teng?", code: "x = 1\nwhile x < 15:\n    x *= 2\nprint(x)", ans: "16", wrong: ["8", "32", "14"] },
+      { n: 53, q: "Dictionary elementlari boʻyicha sikl natijasi nima?", code: "d = {\"a\": 2, \"b\": 4, \"c\": 6}\ns = 0\nfor k, v in d.items():\n    if v > 2:\n        s += v\nprint(s)", ans: "10", wrong: ["12", "6", "4"] },
+      { n: 54, q: "Tuple bilan ishlovchi sikl natijasini toping.", code: "t = (1, 2, 3, 4, 5, 6)\ns = 0\nfor x in t:\n    if x % 2 == 1:\n        s += x\nprint(s)", ans: "9", wrong: ["12", "21", "6"] },
+      { n: 55, q: "Nested if natijasini aniqlang.", code: "ball = 92\nloyiha = True\nif ball >= 90:\n    if loyiha:\n        print(\"A'lo\")\n    else:\n        print(\"Loyiha topshirilmagan\")\nelse:\n    print(\"Qoniqarli\")", ans: "A'lo", wrong: ["Loyiha topshirilmagan", "Qoniqarli", "Xato"] },
+      { n: 56, q: "Shart operatori natijasini toping.", code: "son = 21\nif son % 2 == 0:\n    print(\"Juft\")\nelif son % 3 == 0:\n    print(\"Uchga bo'linadi\")\nelse:\n    print(\"Boshqa\")", ans: "Uchga bo'linadi", wrong: ["Juft", "Boshqa", "Xato"] },
+      { n: 57, q: "match-case natijasini aniqlang.", code: "daraja = 4\nmatch daraja:\n    case 1:\n        print(\"Boshlang'ich\")\n    case 2 | 3:\n        print(\"O'rta\")\n    case 4 | 5:\n        print(\"Yuqori\")\n    case _:\n        print(\"Noma'lum\")", ans: "Yuqori", wrong: ["O'rta", "Boshlang'ich", "Noma'lum"] },
+      { n: 58, q: "String metodlari natijasini aniqlang.", code: "matn = \"Dasturlash\"\nprint(matn[0:4].lower())", ans: "dast", wrong: ["DAST", "dastur", "lash"] },
+      { n: 59, q: "Arifmetik ifoda natijasini toping.", code: "a = 17\nb = 3\nprint(a % b * 10 + a // b)", ans: "25", wrong: ["55", "12", "27"] },
+      { n: 60, q: "List metodlari natijasini aniqlang.", code: "a = [5, 2, 5, 1]\na.sort()\na.pop()\na.insert(1, 7)\nprint(a)", ans: "[1, 7, 2, 5]", wrong: ["[1, 2, 5, 7]", "[1, 7, 5, 5]", "[2, 7, 1, 5]"] },
+      { n: 61, q: "Quyidagi dastur natijasini aniqlang.", code: "def hisobla(sonlar):\n    natija = 0\n    for son in sonlar:\n        if son % 2 == 0:\n            natija += son\n    return natija\na = [3, 6, 8, 11, 14]\nprint(hisobla(a))", ans: "28", wrong: ["14", "42", "20"] },
+      { n: 62, q: "Quyidagi kod bajarilgandan keyin ekranga nima chiqadi?", code: "def yangila(data, qiymat):\n    data[\"Python\"] = qiymat\n    data[\"C++\"] += 10\n    return data\nfanlar = {\"Python\": 70, \"C++\": 60}\nnatija = yangila(fanlar, 90)\nprint(fanlar[\"C++\"], natija[\"Python\"])", ans: "70 90", wrong: ["60 70", "70 70", "60 90"] },
+      { n: 63, q: "Quyidagi funksiyaning natijasini toping.", code: "def bahola(ballar, chegara=60):\n    natija = []\n    for ism, ball in ballar.items():\n        if ball >= chegara:\n            natija.append(ism)\n    return natija\ntalabalar = {\"Ali\": 75, \"Vali\": 55, \"Sami\": 90, \"Karim\": 60}\nprint(bahola(talabalar, 70))", ans: "['Ali', 'Sami']", wrong: ["['Ali', 'Sami', 'Karim']", "['Vali']", "['Ali']"] },
+      { n: 64, q: "Quyidagi dastur natijasini aniqlang.", code: "def hisobla(*sonlar):\n    natija = 1\n    for son in sonlar:\n        if son > 0:\n            natija *= son\n    return natija\nprint(hisobla(2, 3, 4, 0, 5))", ans: "120", wrong: ["0", "24", "40"] },
+      { n: 65, q: "Quyidagi kod qanday natija chiqaradi?", code: "def talaba(**malumot):\n    jami = 0\n    for qiymat in malumot.values():\n        jami += qiymat\n    return jami\nprint(talaba(Python=85, Cpp=75, Java=90))", ans: "250", wrong: ["240", "160", "260"] },
+      { n: 66, q: "Quyidagi dastur natijasini aniqlang.", code: "def sarala(baholar):\n    return sorted(baholar.items(), key=lambda x: x[1])\nnatija = sarala({\"Ali\": 85, \"Vali\": 65, \"Sami\": 95})\nprint(natija[0][0])", ans: "Vali", wrong: ["Ali", "Sami", "65"] },
+      { n: 67, q: "Quyidagi kod bajarilgandan so'ng a va b qanday qiymatga ega bo'ladi?", code: "def ozgartir(sonlar):\n    sonlar.append(10)\n    sonlar[0] = sonlar[0] * 2\n    return sonlar\na = [5, 15, 20]\nb = ozgartir(a)\nprint(a)\nprint(b)", ans: "[10, 15, 20, 10]\n[10, 15, 20, 10]", wrong: ["[5, 15, 20]\n[10, 15, 20, 10]", "[10, 15, 20]\n[5, 15, 20, 10]", "[10, 15, 20, 10]\n[5, 15, 20]"] },
+      { n: 68, q: "Quyidagi kod natijasini toping.", code: "def hisobla(son, daraja=2):\n    return son ** daraja\na = hisobla(3)\nb = hisobla(3, 3)\nprint(a + b)", ans: "36", wrong: ["15", "27", "18"] },
+      { n: 69, q: "Quyidagi kod natijasi nima bo'ladi?", code: "def qidir(talabalar, ism):\n    if ism in talabalar:\n        return talabalar[ism]\n    return \"Topilmadi\"\ndata = {\"Ali\": 85, \"Vali\": 90}\nprint(qidir(data, \"Sami\"))", ans: "Topilmadi", wrong: ["None", "0", "85"] },
+      { n: 70, q: "Quyidagi kod natijasini aniqlang.", code: "def tekshir(sonlar):\n    natija = {}\n    for son in sonlar:\n        if son not in natija:\n            natija[son] = 1\n        else:\n            natija[son] += 1\n    return natija\nprint(tekshir([2, 3, 2, 4, 3, 2]))", ans: "{2: 3, 3: 2, 4: 1}", wrong: ["{2: 2, 3: 2, 4: 1}", "{2: 3, 3: 1, 4: 1}", "[2, 3, 4]"] },
+      { n: 71, q: "Quyidagi dastur natijasini aniqlang.", code: "sonlar = [2, 4, 6, 8, 10]\njami = 0\nfor i in range(len(sonlar)):\n    if i % 2 == 0:\n        jami += sonlar[i]\nprint(jami)", ans: "18", wrong: ["12", "30", "20"] },
+      { n: 72, q: "Quyidagi kod ekranga nima chiqaradi?", code: "talabalar = {\"Ali\": 85, \"Vali\": 45, \"Sami\": 90, \"Karim\": 55}\nsoni = 0\nfor ism, ball in talabalar.items():\n    if ball >= 60:\n        soni += 1\nprint(soni)", ans: "2", wrong: ["3", "4", "1"] },
+      { n: 73, q: "Quyidagi dastur natijasini toping.", code: "sonlar = (3, 5, 8, 10, 12)\njami = 0\nfor son in sonlar:\n    if son % 2 == 0:\n        jami += son\n    else:\n        jami -= 1\nprint(jami)", ans: "28", wrong: ["30", "38", "20"] },
+      { n: 74, q: "Quyidagi dastur natijasi nima bo'ladi?", code: "sonlar = {2, 4, 4, 6, 2, 8}\nnatija = 0\nfor son in sonlar:\n    if son > 3:\n        natija += son\nprint(natija)", ans: "18", wrong: ["24", "20", "14"] },
+      { n: 75, q: "Quyidagi nested if kodining natijasini aniqlang.", code: "ball = 85\ndavomat = 75\nif ball >= 60:\n    if davomat >= 80:\n        print(\"Imtihondan o'tdi\")\n    else:\n        print(\"Davomat yetarli emas\")\nelse:\n    print(\"Imtihondan o'tmadi\")", ans: "Davomat yetarli emas", wrong: ["Imtihondan o'tdi", "Imtihondan o'tmadi", "Xato"] },
+      { n: 76, q: "Quyidagi kod natijasi nima bo'ladi?", code: "yosh = 20\ntalaba = True\nif yosh >= 18 and talaba:\n    if yosh >= 20:\n        print(\"Chegirma 20%\")\n    else:\n        print(\"Chegirma 10%\")\nelse:\n    print(\"Chegirma yo'q\")", ans: "Chegirma 20%", wrong: ["Chegirma 10%", "Chegirma yo'q", "Xato"] },
+      { n: 77, q: "Quyidagi match-case dasturining natijasini toping.", code: "kun = 3\nmatch kun:\n    case 1 | 2:\n        print(\"Hafta boshi\")\n    case 3 | 4 | 5:\n        print(\"Ish kuni\")\n    case 6 | 7:\n        print(\"Dam olish kuni\")\n    case _:\n        print(\"Noto'g'ri qiymat\")", ans: "Ish kuni", wrong: ["Hafta boshi", "Dam olish kuni", "Noto'g'ri qiymat"] },
+      { n: 78, q: "Quyidagi kod natijasini aniqlang.", code: "matn = \"Python Dasturlash\"\nnatija = matn.lower().split()\nprint(natija[0])", ans: "python", wrong: ["Python", "dasturlash", "PYTHON"] },
+      { n: 79, q: "Quyidagi ifodaning natijasi nima?", code: "a = 15\nb = 4\nnatija = a // b + a % b * 2\nprint(natija)", ans: "9", wrong: ["6", "12", "15"] },
+      { n: 80, q: "Quyidagi kod natijasini aniqlang.", code: "a = [10, 20, 30]\nb = a\nb[1] = 50\nprint(a)", ans: "[10, 50, 30]", wrong: ["[10, 20, 30]", "[50, 20, 30]", "[10, 20, 50]"] },
+      { n: 81, q: "Funksiya natijasini aniqlang.", code: "def kvadrat(son):\n    return son * son\nprint(kvadrat(5))", ans: "25", wrong: ["10", "15", "20"] },
+      { n: 82, q: "Funksiya qaysi qiymatni qaytaradi?", code: "def salom(ism):\n    return \"Salom, \" + ism\nprint(salom(\"Ali\"))", ans: "Salom, Ali", wrong: ["Salom,Ali", "Ali", "Salom"] },
+      { n: 83, q: "Default parametr bilan natijani toping.", code: "def kopaytir(a, b=3):\n    return a * b\nprint(kopaytir(4))", ans: "12", wrong: ["7", "16", "4"] },
+      { n: 84, q: "*args orqali uzatilgan sonlar yig'indisini toping.", code: "def jami(*sonlar):\n    return sum(sonlar)\nprint(jami(2, 4, 6))", ans: "12", wrong: ["48", "10", "6"] },
+      { n: 85, q: "**kwargs orqali olingan ism qiymatini chiqaring.", code: "def malumot(**data):\n    return data[\"ism\"]\nprint(malumot(ism=\"Malika\", yosh=20))", ans: "Malika", wrong: ["20", "ism", "{'ism': 'Malika'}"] },
+      { n: 86, q: "Funksiya natijasini aniqlang.", code: "def juftmi(n):\n    return n % 2 == 0\nprint(juftmi(8))", ans: "True", wrong: ["False", "0", "1"] },
+      { n: 87, q: "Ro'yxatni o'zgartiruvchi funksiya natijasi nima?", code: "def qosh(a):\n    a.append(9)\nsonlar = [1, 2, 3]\nqosh(sonlar)\nprint(sonlar)", ans: "[1, 2, 3, 9]", wrong: ["[1, 2, 3]", "[9, 1, 2, 3]", "None"] },
+      { n: 88, q: "Dictionary qiymati qanday chiqadi?", code: "def qiymat(d, kalit):\n    return d.get(kalit, 0)\nprint(qiymat({\"olma\": 5}, \"anor\"))", ans: "0", wrong: ["5", "None", "KeyError"] },
+      { n: 89, q: "Funksiya ro'yxatdagi nechta elementni qaytaradi?", code: "def sanash(a):\n    return len(a)\nprint(sanash([3, 5, 7, 9]))", ans: "4", wrong: ["3", "24", "9"] },
+      { n: 90, q: "lambda ifodasi natijasini toping.", code: "ikki = lambda x: x * 2\nprint(ikki(6))", ans: "12", wrong: ["8", "36", "6"] },
+      { n: 91, q: "Sikl natijasini aniqlang.", code: "s = 0\nfor x in range(1, 5):\n    s += x\nprint(s)", ans: "10", wrong: ["15", "6", "5"] },
+      { n: 92, q: "range(2, 8, 2) siklida nechta qiymat olinadi?", code: "soni = 0\nfor x in range(2, 8, 2):\n    soni += 1\nprint(soni)", ans: "3", wrong: ["4", "6", "2"] },
+      { n: 93, q: "while sikli tugaganda x qiymati nechaga teng?", code: "x = 1\nwhile x < 10:\n    x *= 2\nprint(x)", ans: "16", wrong: ["8", "10", "32"] },
+      { n: 94, q: "break operatori ishlagach natija nima bo'ladi?", code: "for x in range(1, 6):\n    if x == 4:\n        break\n    print(x, end=\" \")", ans: "1 2 3", wrong: ["1 2 3 4 5", "1 2 3 5", "1 2"] },
+      { n: 95, q: "continue operatori natijasini toping.", code: "for x in range(1, 5):\n    if x == 2:\n        continue\n    print(x, end=\" \")", ans: "1 3 4", wrong: ["1 2 3 4", "1 2 4", "3 4"] },
+      { n: 96, q: "Ro'yxat elementlari yig'indisi nechaga teng?", code: "sonlar = [2, 4, 6]\ns = 0\nfor x in sonlar:\n    s += x\nprint(s)", ans: "12", wrong: ["10", "6", "48"] },
+      { n: 97, q: "Dictionary boʻyicha sikl natijasini toping.", code: "d = {\"a\": 2, \"b\": 3}\ns = 0\nfor qiymat in d.values():\n    s += qiymat\nprint(s)", ans: "5", wrong: ["6", "2", "3"] },
+      { n: 98, q: "Tuple ichidagi juft sonlar sonini toping.", code: "t = (1, 2, 4, 5, 6)\ns = 0\nfor x in t:\n    if x % 2 == 0:\n        s += 1\nprint(s)", ans: "3", wrong: ["2", "5", "12"] },
+      { n: 99, q: "Setda nechta takrorlanmas element qoladi?", code: "a = {1, 2, 2, 3, 3, 3}\nprint(len(a))", ans: "3", wrong: ["6", "2", "4"] },
+      { n: 100, q: "Ichma-ich if natijasini aniqlang.", code: "ball = 65\nif ball >= 60:\n    if ball >= 90:\n        print(\"A'lo\")\n    else:\n        print(\"O'tdi\")\nelse:\n    print(\"O'tmadi\")", ans: "O'tdi", wrong: ["A'lo", "O'tmadi", "Xato"] },
+      { n: 101, q: "Shart operatori natijasini toping.", code: "son = -3\nif son > 0:\n    print(\"Musbat\")\nelif son < 0:\n    print(\"Manfiy\")\nelse:\n    print(\"Nol\")", ans: "Manfiy", wrong: ["Musbat", "Nol", "Xato"] },
+      { n: 102, q: "match-case natijasini aniqlang.", code: "rang = \"qizil\"\nmatch rang:\n    case \"qizil\":\n        print(\"Red\")\n    case \"ko'k\":\n        print(\"Blue\")\n    case _:\n        print(\"Boshqa\")", ans: "Red", wrong: ["Blue", "Boshqa", "qizil"] },
+      { n: 103, q: "String metodining natijasini toping.", code: "matn = \"python\"\nprint(matn.upper())", ans: "PYTHON", wrong: ["python", "Python", "P-Y-T-H-O-N"] },
+      { n: 104, q: "split() natijasida nechta element hosil bo'ladi?", code: "matn = \"olma anor uzum\"\nmevalar = matn.split()\nprint(len(mevalar))", ans: "3", wrong: ["1", "14", "2"] },
+      { n: 105, q: "Operatorlar natijasini toping.", code: "print(10 // 3, 10 % 3)", ans: "3 1", wrong: ["3 0", "2 1", "4 1"] },
+      { n: 106, q: "Darajaga oshirish natijasi nima?", code: "print(2 ** 4)", ans: "16", wrong: ["8", "6", "32"] },
+      { n: 107, q: "List metodlari natijasini aniqlang.", code: "a = [3, 1, 2]\na.append(4)\na.sort()\nprint(a)", ans: "[1, 2, 3, 4]", wrong: ["[3, 1, 2, 4]", "[4, 3, 2, 1]", "[1, 2, 3]"] },
+      { n: 108, q: "List slicing natijasini toping.", code: "a = [10, 20, 30, 40, 50]\nprint(a[1:4])", ans: "[20, 30, 40]", wrong: ["[10, 20, 30, 40]", "[20, 30, 40, 50]", "[20, 40]"] },
+      { n: 109, q: "Dictionarydagi kalitlar sonini aniqlang.", code: "d = {\"ism\": \"Ali\", \"yosh\": 19, \"kurs\": 2}\nprint(len(d))", ans: "3", wrong: ["6", "2", "1"] },
+      { n: 110, q: "List ichidagi element indeksini toping.", code: "a = [\"olma\", \"anor\", \"uzum\"]\nprint(a.index(\"anor\"))", ans: "1", wrong: ["0", "2", "-1"] },
+      { n: 111, q: "Funksiya qaytargan qiymatni aniqlang.", code: "def ayirma(a, b):\n    return a - b\nprint(ayirma(9, 4))", ans: "5", wrong: ["13", "4", "-5"] },
+      { n: 112, q: "Funksiya natijasini toping.", code: "def hisobla(a, b=2):\n    return a + b\nprint(hisobla(5, 4))", ans: "9", wrong: ["7", "20", "1"] },
+      { n: 113, q: "Funksiyaga uzatilgan ro'yxatdagi eng katta qiymatni aniqlang.", code: "def katta(a):\n    return max(a)\nprint(katta([4, 9, 2, 7]))", ans: "9", wrong: ["2", "7", "22"] },
+      { n: 114, q: "Dictionary qiymatini yangilash natijasini toping.", code: "d = {\"Ali\": 70, \"Vali\": 80}\nd[\"Ali\"] = 90\nprint(d[\"Ali\"])", ans: "90", wrong: ["70", "80", "160"] },
+      { n: 115, q: "Ro'yxatdagi 5 dan katta elementlar nechta?", code: "a = [2, 6, 8, 3, 10]\ns = 0\nfor x in a:\n    if x > 5:\n        s += 1\nprint(s)", ans: "3", wrong: ["2", "5", "24"] },
+      { n: 116, q: "Sikl yakunida jami qiymati nechaga teng?", code: "jami = 0\nfor x in range(2, 7, 2):\n    jami += x\nprint(jami)", ans: "12", wrong: ["6", "10", "18"] },
+      { n: 117, q: "while sikli necha marta bajariladi?", code: "x = 0\ns = 0\nwhile x < 4:\n    s += 1\n    x += 1\nprint(s)", ans: "4", wrong: ["3", "5", "0"] },
+      { n: 118, q: "if shartining natijasini toping.", code: "a = 12\nif a % 3 == 0 and a % 2 == 0:\n    print(\"Mos\")\nelse:\n    print(\"Mos emas\")", ans: "Mos", wrong: ["Mos emas", "True", "Xato"] },
+      { n: 119, q: "if-elif natijasini aniqlang.", code: "ball = 48\nif ball >= 80:\n    print(\"Yuqori\")\nelif ball >= 50:\n    print(\"O'rta\")\nelse:\n    print(\"Past\")", ans: "Past", wrong: ["O'rta", "Yuqori", "Xato"] },
+      { n: 120, q: "match-case natijasini toping.", code: "kod = 2\nmatch kod:\n    case 1:\n        print(\"Bir\")\n    case 2:\n        print(\"Ikki\")\n    case _:\n        print(\"Boshqa\")", ans: "Ikki", wrong: ["Bir", "Boshqa", "2"] },
+      { n: 121, q: "Stringni kichik harfga o'tkazish natijasi nima?", code: "matn = \"SALOM\"\nprint(matn.lower())", ans: "salom", wrong: ["SALOM", "Salom", "s-a-l-o-m"] },
+      { n: 122, q: "join() natijasini aniqlang.", code: "sozlar = [\"Python\", \"dars\"]\nprint(\"-\".join(sozlar))", ans: "Python-dars", wrong: ["Python dars", "Pythondars", "-Python-dars"] },
+      { n: 123, q: "Listdagi oxirgi elementni aniqlang.", code: "a = [5, 10, 15, 20]\nprint(a[-1])", ans: "20", wrong: ["5", "15", "4"] },
+      { n: 124, q: "Tupledagi birinchi elementni chiqaring.", code: "t = (8, 6, 4)\nprint(t[0])", ans: "8", wrong: ["6", "4", "3"] },
+      { n: 125, q: "Setga yangi element qo'shilgach uzunlik nechaga teng?", code: "a = {1, 2, 3}\na.add(4)\nprint(len(a))", ans: "4", wrong: ["3", "10", "5"] },
+      { n: 126, q: "Dictionary get() natijasini aniqlang.", code: "d = {\"kurs\": 2}\nprint(d.get(\"yosh\", 18))", ans: "18", wrong: ["2", "None", "KeyError"] },
+      { n: 127, q: "Funksiya natijasini toping.", code: "def belgi(son):\n    if son > 0:\n        return \"Musbat\"\n    return \"Musbat emas\"\nprint(belgi(0))", ans: "Musbat emas", wrong: ["Musbat", "0", "None"] },
+      { n: 128, q: "Funksiya ichidagi sikl natijasi nima?", code: "def jami(a):\n    s = 0\n    for x in a:\n        s += x\n    return s\nprint(jami([1, 3, 5]))", ans: "9", wrong: ["15", "3", "8"] },
+      { n: 129, q: "Funksiya dictionarydagi qiymatlarni qaytaradi.", code: "def top(d):\n    return d[\"ball\"]\nprint(top({\"ism\": \"Sami\", \"ball\": 88}))", ans: "88", wrong: ["Sami", "{'ism': 'Sami', 'ball': 88}", "ball"] },
+      { n: 130, q: "lambda yordamida sonni 3 ga ko'paytiring.", code: "uch = lambda x: x * 3\nprint(uch(4))", ans: "12", wrong: ["7", "64", "4"] },
+      { n: 131, q: "sorted() natijasini aniqlang.", code: "a = [5, 2, 4, 1]\nprint(sorted(a))", ans: "[1, 2, 4, 5]", wrong: ["[5, 4, 2, 1]", "[5, 2, 4, 1]", "[1, 4, 2, 5]"] },
+      { n: 132, q: "Sikl natijasini aniqlang.", code: "s = 0\nfor x in range(5):\n    if x % 2 == 0:\n        s += x\nprint(s)", ans: "6", wrong: ["10", "4", "12"] },
+      { n: 133, q: "Sikl ichidagi continue natijasini toping.", code: "s = 0\nfor x in range(1, 5):\n    if x == 3:\n        continue\n    s += x\nprint(s)", ans: "7", wrong: ["10", "6", "4"] },
+      { n: 134, q: "Dictionary bo'yicha nechta qiymat 50 dan yuqori?", code: "d = {\"A\": 45, \"B\": 60, \"C\": 75}\ns = 0\nfor v in d.values():\n    if v > 50:\n        s += 1\nprint(s)", ans: "2", wrong: ["3", "1", "135"] },
+      { n: 135, q: "Nested if natijasini toping.", code: "x = 10\nif x > 5:\n    if x < 15:\n        print(\"Oraliqda\")\n    else:\n        print(\"Katta\")\nelse:\n    print(\"Kichik\")", ans: "Oraliqda", wrong: ["Katta", "Kichik", "Xato"] },
+      { n: 136, q: "match-case da standart holat qachon ishlaydi?", code: "holat = 9\nmatch holat:\n    case 1:\n        print(\"Birinchi\")\n    case 2:\n        print(\"Ikkinchi\")\n    case _:\n        print(\"Boshqa\")", ans: "Boshqa", wrong: ["Birinchi", "Ikkinchi", "9"] },
+      { n: 137, q: "Arifmetik ifoda natijasini toping.", code: "print(3 + 2 * 4)", ans: "11", wrong: ["20", "14", "9"] },
+      { n: 138, q: "Boʻlish operatori natijasini aniqlang.", code: "print(9 / 2)", ans: "4.5", wrong: ["4", "5", "4.0"] },
+      { n: 139, q: "Listdan element o'chirilgach natija nima?", code: "a = [1, 2, 3, 4]\na.pop(1)\nprint(a)", ans: "[1, 3, 4]", wrong: ["[1, 2, 3]", "[2, 3, 4]", "[1, 3]"] },
+      { n: 140, q: "List elementini almashtirish natijasini toping.", code: "a = [10, 20, 30]\na[1] = 99\nprint(a)", ans: "[10, 99, 30]", wrong: ["[99, 20, 30]", "[10, 20, 99]", "[10, 20, 30]"] },
+      { n: 141, q: "String uzunligini toping.", code: "matn = \"Python\"\nprint(len(matn))", ans: "6", wrong: ["5", "7", "1"] },
+      { n: 142, q: "Dictionaryga yangi kalit qo'shilgach uzunlik nechaga teng?", code: "d = {\"a\": 1, \"b\": 2}\nd[\"c\"] = 3\nprint(len(d))", ans: "3", wrong: ["2", "6", "4"] },
+      { n: 143, q: "Tupledagi elementlar yig'indisini toping.", code: "t = (2, 3, 4)\nprint(sum(t))", ans: "9", wrong: ["24", "6", "7"] },
+      { n: 144, q: "Funksiya natijasini aniqlang.", code: "def qaytar(a):\n    return a[0] + a[-1]\nprint(qaytar([2, 4, 6, 8]))", ans: "10", wrong: ["6", "12", "20"] },
+      { n: 145, q: "Sikl natijasini aniqlang.", code: "son = 0\nfor x in range(1, 4):\n    son = son + x * 2\nprint(son)", ans: "12", wrong: ["6", "9", "14"] },
+      { n: 146, q: "Shart natijasini aniqlang.", code: "x = 7\nif x >= 7:\n    print(\"Ha\")\nelse:\n    print(\"Yo'q\")", ans: "Ha", wrong: ["Yo'q", "True", "7"] },
+      { n: 147, q: "Stringdagi bo'sh joylarni olib tashlash natijasi nima?", code: "matn = \"  salom  \"\nprint(matn.strip())", ans: "salom", wrong: ["  salom  ", "SALOM", "salom  "] },
+      { n: 148, q: "Ro'yxatdagi toq sonlar sonini aniqlang.", code: "a = [1, 2, 3, 4, 5]\ns = 0\nfor x in a:\n    if x % 2 == 1:\n        s += 1\nprint(s)", ans: "3", wrong: ["2", "5", "9"] },
+      { n: 149, q: "Dictionarydagi mavjud kalit tekshiruvi natijasini toping.", code: "d = {\"ism\": \"Ali\"}\nprint(\"ism\" in d)", ans: "True", wrong: ["False", "Ali", "ism"] },
+      { n: 150, q: "Funksiya natijasini aniqlang.", code: "def hisob(a, b):\n    return a // b\nprint(hisob(17, 5))", ans: "3", wrong: ["3.4", "2", "4"] }
+    ];
+
+    const allQuestions = rawItems.map(item => {
+      const opts = [item.ans, ...item.wrong];
+      return {
+        n: item.n,
+        q: item.q,
+        code: item.code,
+        opts,
+        ans: 0,
+        exp: `Run natijasi: ${item.ans}`
+      };
+    });
+
+    const SECTION_SIZE = 40;
+    const totalSections = Math.ceil(allQuestions.length / SECTION_SIZE);
+
+    let currentSection = 0;
+    let questions = [];
+    let idx = 0;
+    let score = 0;
+    let answered = false;
+
+    const sectionsGrid = document.getElementById("sectionsGrid");
+    const sectionPill = document.getElementById("sectionPill");
+    const qNumEl = document.getElementById("qNum");
+    const qTextEl = document.getElementById("qText");
+    const codeBlockEl = document.getElementById("codeBlock");
+    const optionsBox = document.getElementById("optionsBox");
+    const explainBox = document.getElementById("explainBox");
+    const nextBtn = document.getElementById("nextBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const jumpInput = document.getElementById("jumpInput");
+    const jumpBtn = document.getElementById("jumpBtn");
+    const origNumHint = document.getElementById("origNumHint");
+    const scorePill = document.getElementById("scorePill");
+    const countPill = document.getElementById("countPill");
+    const progressBar = document.getElementById("progressBar");
+    const questionArea = document.getElementById("questionArea");
+    const resultBox = document.getElementById("resultBox");
+    const resultTitle = document.getElementById("resultTitle");
+    const finalScore = document.getElementById("finalScore");
+    const finalMsg = document.getElementById("finalMsg");
+    const restartBtn = document.getElementById("restartBtn");
+
+    function buildSectionButtons() {
+      sectionsGrid.innerHTML = "";
+      for (let s = 0; s < totalSections; s++) {
+        const start = s * SECTION_SIZE + 1;
+        const end = Math.min((s + 1) * SECTION_SIZE, allQuestions.length);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sec-btn" + (s === currentSection ? " active" : "");
+        btn.textContent = `${s + 1}-bo‘lim (${start}–${end})`;
+        btn.addEventListener("click", () => loadSection(s));
+        sectionsGrid.appendChild(btn);
+      }
+    }
+
+    function loadSection(sectionIndex, targetQuestionNum = null) {
+      currentSection = sectionIndex;
+      const start = sectionIndex * SECTION_SIZE;
+      const end = Math.min(start + SECTION_SIZE, allQuestions.length);
+      questions = allQuestions.slice(start, end);
+      score = 0;
+      idx = 0;
+
+      if (targetQuestionNum !== null) {
+        const found = questions.findIndex(q => q.n === targetQuestionNum);
+        if (found !== -1) idx = found;
+      }
+
+      sectionPill.textContent = `${sectionIndex + 1}-bo‘lim (${start + 1}–${end})`;
+      questionArea.style.display = "block";
+      resultBox.classList.remove("show");
+      buildSectionButtons();
+      renderQuestion();
+    }
+
+    function formatOptText(text) {
+      return text.includes("\n") ? text.replace(/\n/g, " | ") : text;
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const item = questions[idx];
+      qNumEl.textContent = `SAVOL №${item.n}`;
+      qTextEl.textContent = `${item.n}. ${item.q}`;
+      codeBlockEl.textContent = item.code;
+      origNumHint.textContent = `${currentSection + 1}-bo‘lim • ${idx + 1} / ${questions.length}`;
+      explainBox.textContent = "Izoh: " + item.exp;
+      explainBox.classList.remove("show");
+      nextBtn.textContent = idx === questions.length - 1 ? "Natijani ko‘rish" : "Keyingi savol →";
+      prevBtn.disabled = idx === 0;
+
+      countPill.textContent = `Savol: ${idx + 1} / ${questions.length}`;
+      scorePill.textContent = `Ball: ${score}`;
+      progressBar.style.width = `${((idx + 1) / questions.length) * 100}%`;
+
+      const shuffledOpts = item.opts.map((text, i) => ({
+        text,
+        isCorrect: i === item.ans
+      }));
+      for (let i = shuffledOpts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffledOpts[i], shuffledOpts[j]] = [shuffledOpts[j], shuffledOpts[i]];
+      }
+
+      optionsBox.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+      shuffledOpts.forEach((optObj, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt";
+        btn.dataset.correct = optObj.isCorrect;
+        btn.innerHTML = `<strong>${letters[i]})</strong> ${formatOptText(optObj.text)}`;
+        btn.addEventListener("click", () => selectAnswer(optObj.isCorrect, btn));
+        optionsBox.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(isCorrect, chosenBtn) {
+      if (answered) return;
+      answered = true;
+      const allBtns = optionsBox.querySelectorAll(".opt");
+      allBtns.forEach(b => (b.disabled = true));
+
+      if (isCorrect) {
+        score++;
+        chosenBtn.classList.add("correct");
+        scorePill.textContent = `Ball: ${score}`;
+      } else {
+        chosenBtn.classList.add("wrong");
+        allBtns.forEach(b => {
+          if (b.dataset.correct === "true") {
+            b.classList.add("correct");
+          }
+        });
+      }
+      explainBox.classList.add("show");
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (idx < questions.length - 1) {
+        idx++;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (idx > 0) {
+        idx--;
+        renderQuestion();
+      }
+    });
+
+    jumpBtn.addEventListener("click", () => {
+      const targetNum = parseInt(jumpInput.value, 10);
+      if (!targetNum || targetNum < 1 || targetNum > allQuestions.length) return;
+      const targetSection = Math.floor((targetNum - 1) / SECTION_SIZE);
+      loadSection(targetSection, targetNum);
+    });
+
+    shuffleBtn.addEventListener("click", () => {
+      questions = [...questions];
+      for (let i = questions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [questions[i], questions[j]] = [questions[j], questions[i]];
+      }
+      idx = 0;
+      score = 0;
+      questionArea.style.display = "block";
+      resultBox.classList.remove("show");
+      renderQuestion();
+    });
+
+    function showResults() {
+      progressBar.style.width = "100%";
+      questionArea.style.display = "none";
+      resultBox.classList.add("show");
+      resultTitle.textContent = `${currentSection + 1}-bo‘lim yakunlandi!`;
+      finalScore.textContent = `${score} / ${questions.length}`;
+      const pct = Math.round((score / questions.length) * 100);
+      finalMsg.textContent = `To‘g‘ri javoblar ulushi: ${pct}%.`;
+    }
+
+    restartBtn.addEventListener("click", () => {
+      loadSection(currentSection);
+    });
+
+    loadSection(0);
+  </script>
+</body>
+</html>
